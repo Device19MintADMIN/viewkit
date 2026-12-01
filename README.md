@@ -1,2 +1,275 @@
-# viewkit
-A lightweight Minecraft 26.2 Fabric mod for smooth zoom, freelook, and persistent toggle sneak.
+<div align="center">
+  <img src="src/main/resources/assets/viewkit/icon.png" alt="ViewKit logo" width="176" />
+
+  <h1>ViewKit</h1>
+
+  <p><strong>Lightweight camera and movement QoL for Minecraft.</strong></p>
+  <p>Zoom in. Look around. Keep sneaking. No extra clutter.</p>
+
+  <p>
+    <a href="https://github.com/Device19MintADMIN/viewkit/releases">
+      <img src="https://img.shields.io/badge/Releases-GitHub-181717?logo=github&logoColor=white" alt="ViewKit releases" />
+    </a>
+    <a href="https://fabricmc.net/">
+      <img src="https://img.shields.io/badge/Mod%20loader-Fabric-dbd0b4" alt="Fabric" />
+    </a>
+    <a href="https://adoptium.net/temurin/releases/">
+      <img src="https://img.shields.io/badge/Java-25-orange?logo=openjdk&logoColor=white" alt="Java 25" />
+    </a>
+    <a href="LICENSE">
+      <img src="https://img.shields.io/github/license/Device19MintADMIN/viewkit" alt="MIT license" />
+    </a>
+  </p>
+
+  <p>
+    <a href="#features">Features</a> ·
+    <a href="#screenshots">Screenshots</a> ·
+    <a href="#installation">Installation</a> ·
+    <a href="#controls">Controls</a> ·
+    <a href="#configuration">Configuration</a> ·
+    <a href="#building-from-source">Build from source</a>
+  </p>
+</div>
+
+---
+
+## About
+
+**ViewKit** is a lightweight, client-side Fabric mod that brings three camera and movement quality-of-life features together in one small mod:
+
+- **Zoom** — smooth, adjustable zoom controlled by the mouse wheel.
+- **Freelook** — orbit the camera without turning your character or changing your movement direction.
+- **Persistent toggle sneak** — keep toggled sneak active while inventories and other menus are open.
+
+ViewKit does not need a separate configuration library. Its settings are stored in a readable JSON file that you can edit yourself.
+
+> **Client-side mod:** ViewKit is installed on the player's client. A server does not need to install ViewKit for you to use its client-side camera features.
+
+## Minecraft version support
+
+| Minecraft version | Status |
+| :--- | :--- |
+| **26.2** | Primary target |
+| **26.3** | Experimental / port in progress — not yet confirmed as fully compatible |
+| Other versions | Untested |
+
+ViewKit uses Minecraft internals through mixins, so a game update can change or remove methods the mod relies on. A version should be considered supported only after its build succeeds **and** its features have been tested in-game.
+
+## Features
+
+### Zoom
+
+- Hold **C** to zoom in; release it to smoothly return to normal view.
+- Scroll while holding the zoom key to adjust magnification.
+- Starts at **2.5×** by default, with a configurable range of **1.2× to 100×**.
+- Each new hold starts at the default zoom level. The scrolled level is only remembered between uses when `rememberLastZoom` is enabled.
+- Optional mouse-sensitivity scaling helps keep aiming manageable while zoomed in.
+- Scrolling to adjust zoom does not change the selected hotbar slot.
+
+### Freelook
+
+- Hold **V** to rotate the camera without turning your character or changing your movement direction.
+- From first person, freelook temporarily uses an orbiting third-person camera and returns to first person when released. It does not permanently change your perspective setting.
+- In third person, freelook rotates the camera around your character.
+- Can be switched from hold mode to toggle mode in the configuration.
+
+### Persistent toggle sneak
+
+- Works with Minecraft's **Toggle Crouch** setting enabled.
+- Keeps your toggled sneak state active while a GUI is open, including inventories, chests and the pause menu.
+- Restores the normal input state when the GUI closes.
+- Forces sneak input without repeatedly toggling the key, avoiding flicker; the input is also sent to the server.
+
+
+## Screenshots
+
+A closer look at ViewKit in action.
+
+<table>
+  <tr>
+    <th width="50%">Normal Minecraft View</th>
+    <th width="50%">ViewKit — Default Zoom (2.5×)</th>
+  </tr>
+  <tr>
+    <td>
+      <a href="screenshots/normal_view.png">
+        <img src="screenshots/normal_view.png" alt="Normal Minecraft view without zoom" width="100%">
+      </a>
+    </td>
+    <td>
+      <a href="screenshots/default_zoom_view.png">
+        <img src="screenshots/default_zoom_view.png" alt="ViewKit default zoom view" width="100%">
+      </a>
+    </td>
+  </tr>
+  <tr>
+    <th>ViewKit — Maximum Zoom (100×)</th>
+    <th>Freelook</th>
+  </tr>
+  <tr>
+    <td>
+      <a href="screenshots/max_zoom_view.png">
+        <img src="screenshots/max_zoom_view.png" alt="ViewKit maximum zoom view" width="100%">
+      </a>
+    </td>
+    <td>
+      <a href="screenshots/freelook.png">
+        <img src="screenshots/freelook.png" alt="ViewKit freelook in action" width="100%">
+      </a>
+    </td>
+  </tr>
+  <tr>
+    <th colspan="2">Persistent Toggle Sneak</th>
+  </tr>
+  <tr>
+    <td colspan="2" align="center">
+      <a href="screenshots/persistent_sneak.png">
+        <img src="screenshots/persistent_sneak.png" alt="ViewKit keeping toggle sneak active while a menu is open" width="75%">
+      </a>
+    </td>
+  </tr>
+</table>
+
+
+## Requirements
+
+For the primary Minecraft 26.2 target:
+
+- Minecraft **26.2**
+- Fabric Loader **0.20.1 or newer** (the version listed in this project's setup instructions)
+- **Java 25** or newer
+- Fabric API for the matching Minecraft version
+
+For any other Minecraft version, use a ViewKit build specifically made for that version and install the matching Fabric API.
+
+## Installation
+
+1. Install [Fabric Loader](https://fabricmc.net/use/installer/) for a Minecraft version listed as supported above.
+2. Install the matching [Fabric API](https://modrinth.com/mod/fabric-api).
+3. Open [ViewKit releases](https://github.com/Device19MintADMIN/viewkit_build/releases) and download the JAR whose filename matches your Minecraft version. Releases are currently hosted in the separate build repository.
+4. Place the downloaded JAR in your Minecraft `mods` folder:
+   - Windows: `%appdata%\.minecraft\mods`
+   - Linux: `~/.minecraft/mods`
+   - macOS: `~/Library/Application Support/minecraft/mods`
+5. Launch the Fabric profile for the same Minecraft version as the JAR.
+
+**Download the main mod JAR, not a `-sources.jar` file.** Never mix a ViewKit JAR for one Minecraft version with a different Minecraft version.
+
+## Controls
+
+All ViewKit key bindings can be changed under **Options → Controls → Key Binds → ViewKit**.
+
+| Action | Default | Behaviour |
+| :--- | :---: | :--- |
+| Zoom | `C` (hold) | Zoom in; scroll while holding to adjust magnification |
+| Freelook | `V` (hold) | Rotate the camera independently of the character |
+
+Freelook can optionally use toggle mode instead of hold mode through `freelookToggle` in the configuration file.
+
+## Configuration
+
+ViewKit creates its configuration file on first launch:
+
+```text
+.minecraft/config/viewkit.json
+```
+
+Close Minecraft before editing the file. Changes are read when the game starts.
+
+| Option | Default | Description |
+| :--- | :---: | :--- |
+| `zoomDivisor` | `2.5` | Zoom level at the start of each hold. |
+| `zoomMin` | `1.2` | Minimum zoom level. |
+| `zoomMax` | `100.0` | Maximum zoom level. |
+| `scrollStep` | `0.2` | Zoom change per scroll notch (`0.2` = 20%). |
+| `smoothSpeed` | `14.0` | Zoom animation speed; higher values are snappier. |
+| `scaleSensitivity` | `true` | Reduce mouse sensitivity while zoomed in. |
+| `rememberLastZoom` | `false` | Reuse the last scrolled zoom level on the next hold. |
+| `freelookToggle` | `false` | `true` = press to toggle; `false` = hold to freelook. |
+| `freelookThirdPersonFromFirst` | `true` | Use an orbiting third-person camera when freelooking from first person. |
+| `keepSneakInGuis` | `true` | Keep toggled sneak active while menus are open. |
+
+If the configuration format version changes in a future release, an older configuration may be reset so the new defaults can be applied. Keep a backup of custom settings you want to preserve.
+
+## Building from source
+
+### Prerequisites
+
+- Java **25**
+- Gradle **9.6.0**
+- Fabric Loom (version configured in `gradle.properties`)
+
+This repository does not include the Gradle wrapper, so install Gradle and run it directly.
+
+### Build
+
+```bash
+git clone https://github.com/Device19MintADMIN/viewkit.git
+cd viewkit
+gradle build --no-daemon
+```
+
+The default local target is controlled by `gradle.properties`. The distributable JAR is written to:
+
+```text
+build/libs/
+```
+
+## Project structure
+
+```text
+viewkit/
+├── .github/
+│   └── workflows/
+│       └── build.yml
+├── screenshots/                 # In-game screenshots used by this README
+├── src/
+│   └── main/
+│       ├── java/dev/viewkit/
+│       │   ├── ViewKitClient.java
+│       │   ├── ZoomController.java
+│       │   ├── FreelookController.java
+│       │   ├── ViewKitConfig.java
+│       │   ├── KeyInputCompat.java      # Version-aware keyboard input constants
+│       │   └── mixin/
+│       │       ├── CameraMixin.java
+│       │       ├── EntityMixin.java
+│       │       ├── MouseHandlerMixin.java
+│       │       └── KeyboardInputMixin.java
+│       └── resources/
+│           ├── fabric.mod.json
+│           ├── viewkit.mixins.json
+│           └── assets/viewkit/
+│               ├── icon.png
+│               └── lang/
+│                   └── en_us.json
+├── .gitignore
+├── build.gradle
+├── gradle.properties
+├── settings.gradle
+├── LICENSE
+└── README.md
+```
+
+The `screenshots/` folder is a repository documentation folder. It is not part of the mod's Java or resource source sets, so screenshots stored there are not compiled into the mod JAR.
+
+## Notes and known limitations
+
+- Minecraft versions other than the explicitly supported target are not guaranteed to work.
+- ViewKit's mixins use a non-fatal configuration (`defaultRequire: 0`). If a hook stops matching after a Minecraft update, the game may still launch while that particular feature does nothing. Check `.minecraft/logs/latest.log` when troubleshooting.
+- Freelook in front-facing third-person view is not specially handled.
+- ViewKit is a client-side mod; server-side behaviour and server rules still apply.
+
+## Reporting issues
+
+Found a bug, a broken Minecraft version, or an unexpected camera behaviour? Please open an issue in the [ViewKit issue tracker](https://github.com/Device19MintADMIN/viewkit/issues). Include your Minecraft version, Fabric Loader and Fabric API versions, ViewKit build filename, and a relevant excerpt from `latest.log`. Remove personal information before posting logs.
+
+## License
+
+ViewKit is released under the [MIT License](LICENSE).
+
+---
+
+<div align="center">
+  <sub>ViewKit — the camera essentials, without the extra weight.</sub>
+</div>
