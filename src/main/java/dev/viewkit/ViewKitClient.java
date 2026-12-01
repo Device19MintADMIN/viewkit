@@ -17,10 +17,10 @@ public class ViewKitClient implements ClientModInitializer {
         ViewKitConfig.load();
         KeyMapping.Category cat = KeyMapping.Category.register(Identifier.fromNamespaceAndPath("viewkit", "main"));
         ZOOM = KeyMappingHelper.registerKeyMapping(
-                new KeyMapping("key.viewkit.zoom", KeyInputCompat.keyboardType(), InputConstants.KEY_C, cat);
+                new KeyMapping("key.viewkit.zoom", KeyInputCompat.keyboardType(), InputConstants.KEY_C, cat));
         
         FREELOOK = KeyMappingHelper.registerKeyMapping(
-                new KeyMapping("key.viewkit.freelook", KeyInputCompat.keyboardType(), InputConstants.KEY_V, cat);
+                new KeyMapping("key.viewkit.freelook", KeyInputCompat.keyboardType(), InputConstants.KEY_V, cat));
     }
 
     private static void tick(Minecraft mc) {
