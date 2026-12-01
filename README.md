@@ -146,7 +146,7 @@ For any other Minecraft version, use a ViewKit build specifically made for that 
 
 1. Install [Fabric Loader](https://fabricmc.net/use/installer/) for a Minecraft version listed as supported above.
 2. Install the matching [Fabric API](https://modrinth.com/mod/fabric-api).
-3. Open [ViewKit releases](https://github.com/Device19MintADMIN/viewkit/releases) and download the JAR whose filename matches your Minecraft version. Releases are currently hosted in the separate build repository.
+3. Open [ViewKit releases](https://github.com/Device19MintADMIN/viewkit/releases) and download the JAR whose filename matches your Minecraft version.
 4. Place the downloaded JAR in your Minecraft `mods` folder:
    - Windows: `%appdata%\.minecraft\mods`
    - Linux: `~/.minecraft/mods`
