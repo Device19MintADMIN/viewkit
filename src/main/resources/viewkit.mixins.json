@@ -2,6 +2,13 @@
   "required": true,
   "package": "dev.viewkit.mixin",
   "compatibilityLevel": "JAVA_21",
-  "client": ["MouseHandlerMixin", "EntityMixin", "CameraMixin", "KeyboardInputMixin"],
-  "injectors": { "defaultRequire": 0 }
+  "client": [
+    "MouseHandlerMixin",
+    "EntityMixin",
+    "CameraMixin",
+    "KeyboardInputMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
 }
