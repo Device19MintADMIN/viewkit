@@ -133,6 +133,6 @@ jobs:
             gh release create "$TAG" "${JARS[@]}" \
               --prerelease \
               --title "$TITLE" \
-              --notes "$NOTES" \
+              --notes-file .github/RELEASE_NOTES.md \
               --target "$GITHUB_SHA"
           fi
