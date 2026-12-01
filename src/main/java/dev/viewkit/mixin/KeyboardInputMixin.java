@@ -21,7 +21,7 @@ public abstract class KeyboardInputMixin extends ClientInput {
     @org.spongepowered.asm.mixin.Unique private static boolean viewkit$wanted;
     @org.spongepowered.asm.mixin.Unique private static boolean viewkit$wasScreen;
 
-    @Inject(method = "tick", at = @At("RETURN"), require = 0)
+    @Inject(method = "tick", at = @At("RETURN"), require = 1)
     private void viewkit$keepSneak(CallbackInfo ci) {
         Minecraft mc = Minecraft.getInstance();
         boolean screen = mc.gui.screen() != null;
