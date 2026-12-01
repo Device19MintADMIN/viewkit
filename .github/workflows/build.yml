@@ -4,39 +4,128 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
   build:
+    name: Minecraft ${{ matrix.minecraft_version }}
+
     runs-on: ubuntu-latest
 
-    steps:
-      - uses: actions/checkout@v4
+    strategy:
+      fail-fast: false
 
-      - uses: actions/setup-java@v4
+      matrix:
+        include:
+          - minecraft_version: '26.2'
+            fabric_api_version: '0.161.0+26.2'
+
+          - minecraft_version: '26.3'
+            fabric_api_version: '0.167.0+26.3'
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '25'
 
-      - uses: gradle/actions/setup-gradle@v4
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
         with:
-          gradle-version: '9.5.1'
+          gradle-version: '9.6.0'
 
-      - run: gradle build --no-daemon
+      - name: Build
+        run: |
+          gradle build --no-daemon \
+            -Pminecraft_version="${{ matrix.minecraft_version }}" \
+            -Pfabric_api_version="${{ matrix.fabric_api_version }}"
 
-      - uses: actions/upload-artifact@v4
+      - name: Prepare distributable JAR
+        id: package
+        env:
+          MC_VERSION: ${{ matrix.minecraft_version }}
+          BUILD_NUMBER: ${{ github.run_number }}
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          mapfile -t jars < <(
+            find build/libs -maxdepth 1 \
+              -type f -name 'viewkit-*.jar' \
+              ! -name '*-sources.jar'
+          )
+
+          if [[ ${#jars[@]} -ne 1 ]]; then
+            echo "Expected exactly one main JAR, found ${#jars[@]}"
+            exit 1
+          fi
+
+          MOD_VERSION=$(sed -n 's/^mod_version=//p' gradle.properties | head -n1)
+
+          ASSET="viewkit-${MOD_VERSION}-mc-${MC_VERSION}-build-${BUILD_NUMBER}.jar"
+
+          cp "${jars[0]}" "build/libs/${ASSET}"
+
+          echo "path=build/libs/${ASSET}" >> "$GITHUB_OUTPUT"
+
+      - name: Upload build artifact
+        uses: actions/upload-artifact@v4
         with:
-          name: viewkit
-          path: build/libs/*.jar
+          name: viewkit-mc-${{ matrix.minecraft_version }}
+          path: ${{ steps.package.outputs.path }}
+          if-no-files-found: error
+          retention-days: 14
+
+  release:
+    name: Publish beta release
+    needs: build
+    runs-on: ubuntu-latest
+
+    permissions:
+      contents: write
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Download all version builds
+        uses: actions/download-artifact@v4
+        with:
+          pattern: viewkit-mc-*
+          path: release-assets
+          merge-multiple: true
 
       - name: Publish beta release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        shell: bash
         run: |
-          JAR=$(ls build/libs/*.jar | grep -v sources | head -n1)
+          set -euo pipefail
 
-          gh release create "beta-${{ github.run_number }}" "$JAR" \
+          MOD_VERSION=$(sed -n 's/^mod_version=//p' gradle.properties | head -n1)
+
+          TAG="beta-${GITHUB_RUN_NUMBER}"
+          TITLE="ViewKit ${MOD_VERSION} beta #${GITHUB_RUN_NUMBER}"
+
+          NOTES="Automated beta build from commit ${GITHUB_SHA:0:7}.
+
+          Each attached JAR targets the Minecraft version
+          specified in its filename."
+
+          shopt -s nullglob
+          JARS=(release-assets/*.jar)
+
+          if (( ${#JARS[@]} == 0 )); then
+            echo "No distributable JARs found!"
+            exit 1
+          fi
+
+          gh release create "$TAG" "${JARS[@]}" \
             --prerelease \
-            --title "ViewKit beta #${{ github.run_number }}" \
-            --notes "Experimental build of ${GITHUB_SHA::7}" \
+            --title "$TITLE" \
+            --notes "$NOTES" \
             --target "$GITHUB_SHA"
