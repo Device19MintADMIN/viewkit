@@ -9,36 +9,64 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.resources.Identifier;
 
 public class ViewKitClient implements ClientModInitializer {
+
     public static KeyMapping ZOOM, FREELOOK;
     private static boolean freelookToggled;
 
-    
-@Override
-public void onInitializeClient() {
-    ViewKitConfig.load();
+    @Override
+    public void onInitializeClient() {
+        ViewKitConfig.load();
 
-    KeyMapping.Category cat = KeyMapping.Category.register(
-        Identifier.fromNamespaceAndPath("viewkit", "main")
-    );
+        KeyMapping.Category cat = KeyMapping.Category.register(
+            Identifier.fromNamespaceAndPath("viewkit", "main")
+        );
 
-    ZOOM = KeyMappingHelper.registerKeyMapping(
-        new KeyMapping(
-            "key.viewkit.zoom",
-            KeyInputCompat.keyboardType(),
-            InputConstants.KEY_C,
-            cat
-        )
-    );
+        ZOOM = KeyMappingHelper.registerKeyMapping(
+            new KeyMapping(
+                "key.viewkit.zoom",
+                KeyInputCompat.keyboardType(),
+                InputConstants.KEY_C,
+                cat
+            )
+        );
 
-    FREELOOK = KeyMappingHelper.registerKeyMapping(
-        new KeyMapping(
-            "key.viewkit.freelook",
-            KeyInputCompat.keyboardType(),
-            InputConstants.KEY_V,
-            cat
-        )
-    );
+        FREELOOK = KeyMappingHelper.registerKeyMapping(
+            new KeyMapping(
+                "key.viewkit.freelook",
+                KeyInputCompat.keyboardType(),
+                InputConstants.KEY_V,
+                cat
+            )
+        );
 
-    // Register ViewKit's per-tick input handling.
-    ClientTickEvents.END_CLIENT_TICK.register(ViewKitClient::tick);
+        // Register ViewKit's per-tick input handling.
+        ClientTickEvents.END_CLIENT_TICK.register(ViewKitClient::tick);
+    }
+
+    private static void tick(Minecraft mc) {
+        boolean screenOpen = mc.gui.screen() != null;
+        boolean inWorld = mc.player != null && !screenOpen;
+
+        // Zoom
+        ZoomController.setActive(inWorld && ZOOM.isDown());
+
+        // Freelook
+        boolean want;
+
+        if (ViewKitConfig.I.freelookToggle) {
+            while (FREELOOK.consumeClick()) {
+                freelookToggled = !freelookToggled;
+            }
+
+            if (!inWorld) {
+                freelookToggled = false;
+            }
+
+            want = freelookToggled;
+        } else {
+            want = FREELOOK.isDown();
+        }
+
+        FreelookController.setActive(inWorld && want, mc);
+    }
 }
