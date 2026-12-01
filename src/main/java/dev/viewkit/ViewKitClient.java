@@ -12,31 +12,33 @@ public class ViewKitClient implements ClientModInitializer {
     public static KeyMapping ZOOM, FREELOOK;
     private static boolean freelookToggled;
 
-    @Override
-    public void onInitializeClient() {
-        ViewKitConfig.load();
-        KeyMapping.Category cat = KeyMapping.Category.register(Identifier.fromNamespaceAndPath("viewkit", "main"));
-        ZOOM = KeyMappingHelper.registerKeyMapping(
-                new KeyMapping("key.viewkit.zoom", KeyInputCompat.keyboardType(), InputConstants.KEY_C, cat));
-        
-        FREELOOK = KeyMappingHelper.registerKeyMapping(
-                new KeyMapping("key.viewkit.freelook", KeyInputCompat.keyboardType(), InputConstants.KEY_V, cat));
-    }
+    
+@Override
+public void onInitializeClient() {
+    ViewKitConfig.load();
 
-    private static void tick(Minecraft mc) {
-        boolean screenOpen = mc.gui.screen() != null;
-        boolean inWorld = mc.player != null && !screenOpen;
+    KeyMapping.Category cat = KeyMapping.Category.register(
+        Identifier.fromNamespaceAndPath("viewkit", "main")
+    );
 
-        ZoomController.setActive(inWorld && ZOOM.isDown());
+    ZOOM = KeyMappingHelper.registerKeyMapping(
+        new KeyMapping(
+            "key.viewkit.zoom",
+            KeyInputCompat.keyboardType(),
+            InputConstants.KEY_C,
+            cat
+        )
+    );
 
-        boolean want;
-        if (ViewKitConfig.I.freelookToggle) {
-            while (FREELOOK.consumeClick()) freelookToggled = !freelookToggled;
-            if (!inWorld) freelookToggled = false;
-            want = freelookToggled;
-        } else {
-            want = FREELOOK.isDown();
-        }
-        FreelookController.setActive(inWorld && want, mc);
-    }
+    FREELOOK = KeyMappingHelper.registerKeyMapping(
+        new KeyMapping(
+            "key.viewkit.freelook",
+            KeyInputCompat.keyboardType(),
+            InputConstants.KEY_V,
+            cat
+        )
+    );
+
+    // Register ViewKit's per-tick input handling.
+    ClientTickEvents.END_CLIENT_TICK.register(ViewKitClient::tick);
 }
