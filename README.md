@@ -72,14 +72,14 @@ ViewKit uses Minecraft internals through mixins, so a game update can change or 
 - From first person, freelook temporarily uses an orbiting third-person camera and returns to first person when released.
 - In third person, freelook rotates the camera around the character.
 - Can be switched from hold mode to toggle mode through `freelookToggle` in the configuration file.
-- Freight: toggle state is cleared when a menu opens, preventing unwanted camera control outside world interaction.
+- Toggle state is cleared when a menu opens, preventing unwanted camera control outside world interaction.
 
 ### Persistent toggle sneak
 
-- Works with Minecraft's **Toggle Sneak** setting.
-- Keeps toggle sneaking active while a GUI is open, including inventories, chests, and the pause menu.
-- Restores the normal input state when the GUI closes.
-- Forces sneak input without repeatedly toggling the key, avoiding flicker; the input is also sent to the server.
+- Works with Minecraft's **Toggle Crouch** setting and ViewKit's `keepSneakInGuis` option enabled.
+- Remembers whether toggle sneak was active before a screen opens, then keeps the player crouching while a GUI is open, including inventories, chests, and the pause menu.
+- Reads the sneak key state again during normal gameplay after the GUI closes.
+- Uses the player's sneak-state check rather than repeatedly toggling the key, avoiding input flicker.
 
 ## Screenshots
 
@@ -136,7 +136,7 @@ For the primary Minecraft 26.2 target:
 
 - Minecraft **26.2**
 - Fabric Loader **0.20.1 or newer**
-- **Java 21 or newer**
+- **Java 25 or newer** to run the mod, as declared in `fabric.mod.json`
 - Fabric API for the matching Minecraft version
 
 For any other Minecraft version, use a ViewKit build specifically made for that version and install the matching Fabric API.
@@ -194,7 +194,7 @@ If the configuration format version changes in a future release, an older config
 
 ### Prerequisites
 
-- Java **21**
+- Java **21** for compiling the project (the build targets Java 21)
 - Gradle **9.6.0**
 - Fabric Loom (configured in `gradle.properties`)
 
@@ -233,6 +233,7 @@ viewkit/
 │       │   └── mixin/
 │       │       ├── CameraMixin.java
 │       │       ├── EntityMixin.java
+│       │       ├── LocalPlayerMixin.java # Preserve toggle sneak while GUIs are open
 │       │       ├── MouseHandlerMixin.java
 │       │       └── KeyboardInputMixin.java
 │       └── resources/
@@ -255,20 +256,13 @@ The `screenshots/` folder is repository documentation only. It is not part of th
 ## Notes and known limitations
 
 - Minecraft versions other than the explicitly supported target are not guaranteed to work.
-- ViewKit uses mixins such as a non-fatal `defaultRequire: 0` configuration. If a hook stops matching after a Minecraft update, the game may still launch while that particular feature does nothing. Check `.minecraft/logs/latest.log` when troubleshooting.
+- ViewKit uses Minecraft internals through mixins. A Minecraft update can change a target method and cause a mixin to fail; check `.minecraft/logs/latest.log` when troubleshooting.
 - Freelook from first person temporarily uses third-person camera rendering. Front-facing third-person freelook is not specially handled.
 - ViewKit is a client-side mod; server-side behaviour and server rules still apply.
 
 ## Reporting issues
 
-Found a bug, broken Minecraft version, or unexpected camera behaviour? Please open an issue in the [ViewKit issue tracker](https://github.com/Device19MintADMIN/viewkit/issues). Include:
-
-- Your Minecraft version
-- Your Fabric Loader and Fabric API versions
-- The ViewKit build filename
-- A relevant excerpt from `latest.log`
-
-Remove personal information before posting logs.
+Found a bug, a broken Minecraft version, or an unexpected camera behaviour? Please open an issue in the [ViewKit issue tracker](https://github.com/Device19MintADMIN/viewkit/issues). Include your Minecraft version, Fabric Loader and Fabric API versions, ViewKit build filename, and a relevant excerpt from `latest.log`. Remove personal information before posting logs.
 
 ## License
 
