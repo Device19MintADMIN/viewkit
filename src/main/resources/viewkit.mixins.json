@@ -6,7 +6,8 @@
     "MouseHandlerMixin",
     "EntityMixin",
     "CameraMixin",
-    "KeyboardInputMixin"
+    "KeyboardInputMixin",
+    "LocalPlayerMixin"
   ],
   "injectors": {
     "defaultRequire": 1
