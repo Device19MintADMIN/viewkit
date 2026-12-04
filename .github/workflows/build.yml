@@ -2,24 +2,74 @@ name: build
 
 on:
   workflow_dispatch:
+    inputs:
+      publish_release:
+        description: "Publish an official stable release after successful builds"
+        required: true
+        type: boolean
+        default: false
 
 permissions:
   contents: read
 
 jobs:
+  preflight:
+    name: Preflight
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.meta.outputs.version }}
+      tag: ${{ steps.meta.outputs.tag }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Read version and check release conditions
+        id: meta
+        env:
+          PUBLISH: ${{ inputs.publish_release }}
+          REF: ${{ github.ref }}
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          VERSION=$(sed -n 's/^mod_version=//p' gradle.properties | head -n1 | tr -d '[:space:]')
+          if [[ ! "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "mod_version '$VERSION' is not a valid x.y.z version"
+            exit 1
+          fi
+          TAG="v${VERSION}"
+
+          if [[ "$PUBLISH" == "true" ]]; then
+            if [[ "$REF" != "refs/heads/main" ]]; then
+              echo "Stable releases can only be published from main (running on $REF)."
+              exit 1
+            fi
+            if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+              echo "Release $TAG already exists. Refusing to continue."
+              exit 1
+            fi
+            if git ls-remote --exit-code --tags origin "refs/tags/${TAG}" >/dev/null 2>&1; then
+              echo "Git tag $TAG already exists. Refusing to continue."
+              exit 1
+            fi
+            test -f .github/RELEASE_NOTES.md || { echo ".github/RELEASE_NOTES.md is missing"; exit 1; }
+          fi
+
+          echo "version=${VERSION}" >> "$GITHUB_OUTPUT"
+          echo "tag=${TAG}" >> "$GITHUB_OUTPUT"
+
   build:
     name: Minecraft ${{ matrix.minecraft_version }}
-
+    needs: preflight
     runs-on: ubuntu-latest
 
     strategy:
       fail-fast: false
-
       matrix:
         include:
           - minecraft_version: '26.2'
             fabric_api_version: '0.161.0+26.2'
-
           - minecraft_version: '26.3'
             fabric_api_version: '0.167.0+26.3'
 
@@ -39,15 +89,19 @@ jobs:
           gradle-version: '9.6.0'
 
       - name: Build
+        env:
+          MC_VERSION: ${{ matrix.minecraft_version }}
+          FABRIC_API_VERSION: ${{ matrix.fabric_api_version }}
         run: |
           gradle build --no-daemon \
-            -Pminecraft_version="${{ matrix.minecraft_version }}" \
-            -Pfabric_api_version="${{ matrix.fabric_api_version }}"
+            -Pminecraft_version="$MC_VERSION" \
+            -Pfabric_api_version="$FABRIC_API_VERSION"
 
       - name: Prepare distributable JAR
         id: package
         env:
           MC_VERSION: ${{ matrix.minecraft_version }}
+          MOD_VERSION: ${{ needs.preflight.outputs.version }}
           BUILD_NUMBER: ${{ github.run_number }}
         shell: bash
         run: |
@@ -64,13 +118,31 @@ jobs:
             exit 1
           fi
 
-          MOD_VERSION=$(sed -n 's/^mod_version=//p' gradle.properties | head -n1)
-
           ASSET="viewkit-${MOD_VERSION}-mc-${MC_VERSION}-build-${BUILD_NUMBER}.jar"
-
           cp "${jars[0]}" "build/libs/${ASSET}"
 
           echo "path=build/libs/${ASSET}" >> "$GITHUB_OUTPUT"
+
+      - name: Validate fabric.mod.json
+        env:
+          JAR_PATH: ${{ steps.package.outputs.path }}
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          unzip -p "$JAR_PATH" fabric.mod.json > fabric.mod.json.check
+
+          python3 - <<'PY'
+          import json, sys
+          raw = open("fabric.mod.json.check", encoding="utf-8").read()
+          try:
+              data = json.loads(raw)
+          except json.JSONDecodeError as e:
+              sys.exit(f"fabric.mod.json is not valid JSON: {e}")
+          if "${" in raw:
+              sys.exit("fabric.mod.json still contains unresolved ${...} placeholders")
+          print("fabric.mod.json OK, version:", data.get("version"))
+          PY
 
       - name: Upload build artifact
         uses: actions/upload-artifact@v4
@@ -81,10 +153,14 @@ jobs:
           retention-days: 14
 
   release:
-    name: Publish beta release
-    needs: build
-
+    name: Publish stable release
+    needs: [preflight, build]
+    if: ${{ inputs.publish_release == true }}
     runs-on: ubuntu-latest
+
+    concurrency:
+      group: viewkit-release
+      cancel-in-progress: false
 
     permissions:
       contents: write
@@ -100,39 +176,53 @@ jobs:
           path: release-assets
           merge-multiple: true
 
-      - name: Publish beta release
+      - name: Publish stable release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          VERSION: ${{ needs.preflight.outputs.version }}
+          TAG: ${{ needs.preflight.outputs.tag }}
+          BUILD_NUMBER: ${{ github.run_number }}
+          REF: ${{ github.ref }}
         shell: bash
         run: |
           set -euo pipefail
 
-          MOD_VERSION=$(sed -n 's/^mod_version=//p' gradle.properties | head -n1)
-
-          TAG="beta-${GITHUB_RUN_NUMBER}"
-          TITLE="ViewKit ${MOD_VERSION} beta #${GITHUB_RUN_NUMBER}"
-
-          NOTES="Automated beta build from commit ${GITHUB_SHA:0:7}.
-
-          Each attached JAR targets the Minecraft version
-          specified in its filename."
-
-          shopt -s nullglob
-          JARS=(release-assets/*.jar)
-
-          if (( ${#JARS[@]} == 0 )); then
-            echo "No distributable JARs found!"
+          if [[ "$REF" != "refs/heads/main" ]]; then
+            echo "Stable releases can only be published from main."
             exit 1
           fi
 
-          if gh release view "$TAG" >/dev/null 2>&1; then
-            echo "Release $TAG already exists. Updating assets."
+          TITLE="ViewKit ${VERSION}"
 
-            gh release upload "$TAG" "${JARS[@]}" --clobber
-          else
-            gh release create "$TAG" "${JARS[@]}" \
-              --prerelease \
-              --title "$TITLE" \
-              --notes-file .github/RELEASE_NOTES.md \
-              --target "$GITHUB_SHA"
+          JARS=(
+            "release-assets/viewkit-${VERSION}-mc-26.2-build-${BUILD_NUMBER}.jar"
+            "release-assets/viewkit-${VERSION}-mc-26.3-build-${BUILD_NUMBER}.jar"
+          )
+
+          for jar in "${JARS[@]}"; do
+            [[ -f "$jar" ]] || { echo "Missing expected asset: $jar"; exit 1; }
+          done
+
+          shopt -s nullglob
+          ALL=(release-assets/*.jar)
+          if (( ${#ALL[@]} != ${#JARS[@]} )); then
+            echo "Unexpected extra JARs in release-assets: ${ALL[*]}"
+            exit 1
           fi
+
+          # Never overwrite an existing stable release.
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            echo "Release $TAG already exists. Refusing to overwrite it."
+            exit 1
+          fi
+
+          if git ls-remote --exit-code --tags origin "refs/tags/${TAG}" >/dev/null 2>&1; then
+            echo "Git tag $TAG already exists. Refusing to reuse it."
+            exit 1
+          fi
+
+          gh release create "$TAG" "${JARS[@]}" \
+            --title "$TITLE" \
+            --notes-file .github/RELEASE_NOTES.md \
+            --target "$GITHUB_SHA" \
+            --latest
