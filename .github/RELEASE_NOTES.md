@@ -69,4 +69,4 @@ When reporting a problem, include your Minecraft version, Fabric Loader version,
 
 ---
 
-**ViewKit — The camera essentials, without the extra weight.**
+**ViewKit — The camera essentials, without the extra weight. :>**
