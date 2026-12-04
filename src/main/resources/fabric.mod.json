@@ -5,7 +5,7 @@
         "viewkit.author": "https://github.com/Device19MintADMIN"
       }
     }
-  }
+  },
   "schemaVersion": 1,
   "id": "viewkit",
   "version": "${version}",
