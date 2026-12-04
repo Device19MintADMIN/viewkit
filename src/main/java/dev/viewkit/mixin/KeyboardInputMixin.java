@@ -1,5 +1,6 @@
 package dev.viewkit.mixin;
 
+import dev.viewkit.SneakState;
 import dev.viewkit.ViewKitConfig;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
@@ -11,24 +12,18 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-/**
- * Keeps toggled sneak active while menus are open.
- * Everything happens inside the same input tick that vanilla uses, so there is no
- * one-tick gap (that gap was the "burst" when opening/closing a menu).
- */
 @Mixin(KeyboardInput.class)
 public abstract class KeyboardInputMixin extends ClientInput {
-    @org.spongepowered.asm.mixin.Unique private static boolean viewkit$wanted;
-    @org.spongepowered.asm.mixin.Unique private static boolean viewkit$wasScreen;
 
     @Inject(method = "tick", at = @At("RETURN"), require = 1)
     private void viewkit$keepSneak(CallbackInfo ci) {
         Minecraft mc = Minecraft.getInstance();
+        if (!SneakState.checkOwner(mc)) return;
         boolean screen = mc.gui.screen() != null;
 
         if (!ViewKitConfig.I.keepSneakInGuis || !mc.options.toggleCrouch().get()) {
-            viewkit$wanted = false;
-            viewkit$wasScreen = screen;
+            SneakState.wanted = false;
+            SneakState.wasScreen = screen;
             return;
         }
 
@@ -37,16 +32,16 @@ public abstract class KeyboardInputMixin extends ClientInput {
         boolean force = false;
 
         if (screen) {
-            force = viewkit$wanted;                      // menu open: keep sneaking
+            force = SneakState.wanted;                       // menu open: keep sneaking
         } else {
-            if (viewkit$wasScreen && viewkit$wanted && !shift.isDown()) {
-                shift.setDown(true);                     // menu just closed: toggle back ON once
-                force = true;                            // and don't lose this tick
+            if (SneakState.wasScreen && SneakState.wanted && !shift.isDown()) {
+                shift.setDown(true);                         // menu just closed: toggle back ON once
+                force = true;                                // and don't lose this tick
             } else {
-                viewkit$wanted = p.shift();              // normal play: remember sneak state
+                SneakState.wanted = p.shift();               // normal play: remember sneak state
             }
         }
-        viewkit$wasScreen = screen;
+        SneakState.wasScreen = screen;
 
         if (force && !p.shift()) {
             this.keyPresses = new Input(p.forward(), p.backward(), p.left(), p.right(), p.jump(), true, p.sprint());

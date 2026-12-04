@@ -14,7 +14,7 @@
       <img src="https://img.shields.io/badge/Mod%20loader-Fabric-dbd0b4" alt="Fabric" />
     </a>
     <a href="https://adoptium.net/temurin/releases/">
-      <img src="https://img.shields.io/badge/Java-21-orange?logo=openjdk&logoColor=white" alt="Java 21" />
+      <img src="https://img.shields.io/badge/Java-25%2B-orange?logo=openjdk&logoColor=white" alt="Java 25 or newer" />
     </a>
     <a href="LICENSE">
       <img src="https://img.shields.io/github/license/Device19MintADMIN/viewkit" alt="MIT license" />
@@ -49,11 +49,11 @@ ViewKit does not require a separate configuration library. Its settings are stor
 
 | Minecraft version | Status |
 | :--- | :--- |
-| **26.2** | Primary target |
-| **26.3** | Experimental / work in progress — not yet confirmed as fully compatible |
-| Other versions | Untested |
+| **26.2** | Supported — tested |
+| **26.3** | Supported — tested |
+| Other versions | Not tested / unsupported |
 
-ViewKit uses Minecraft internals through mixins, so a game update can change or remove the methods the mod relies on. A version should be considered supported only after its build succeeds **and** its features have been tested in-game.
+ViewKit uses Minecraft internals through mixins, so a game update can change or remove the methods the mod relies on. Only the versions listed above have been tested; other versions are not guaranteed to work.
 
 ## Features
 
@@ -72,14 +72,14 @@ ViewKit uses Minecraft internals through mixins, so a game update can change or 
 - From first person, freelook temporarily uses an orbiting third-person camera and returns to first person when released.
 - In third person, freelook rotates the camera around the character.
 - Can be switched from hold mode to toggle mode through `freelookToggle` in the configuration file.
-- Freight: toggle state is cleared when a menu opens, preventing unwanted camera control outside world interaction.
+- Toggle state is cleared when a menu opens, preventing unwanted camera control outside world interaction.
 
 ### Persistent toggle sneak
 
-- Works with Minecraft's **Toggle Sneak** setting.
-- Keeps toggle sneaking active while a GUI is open, including inventories, chests, and the pause menu.
-- Restores the normal input state when the GUI closes.
-- Forces sneak input without repeatedly toggling the key, avoiding flicker; the input is also sent to the server.
+- Works with Minecraft's **Toggle Crouch** setting and ViewKit's `keepSneakInGuis` option enabled.
+- Remembers whether toggle sneak was active before a screen opens, then keeps the player crouching while a GUI is open, including inventories, chests, and the pause menu.
+- Reads the sneak key state again during normal gameplay after the GUI closes.
+- Uses the player's sneak-state check rather than repeatedly toggling the key, avoiding input flicker.
 
 ## Screenshots
 
@@ -132,19 +132,24 @@ A closer look at ViewKit in action.
 
 ## Requirements
 
-For the primary Minecraft 26.2 target:
+ViewKit supports these Minecraft versions and matching Fabric API releases:
 
-- Minecraft **26.2**
+| Minecraft version | Fabric API version |
+| :--- | :--- |
+| **26.2** | `0.161.0+26.2` |
+| **26.3** | `0.167.0+26.3` |
+
+For both supported versions, you also need:
+
 - Fabric Loader **0.20.1 or newer**
-- **Java 21 or newer**
-- Fabric API for the matching Minecraft version
+- **Java 25 or newer** to run the mod, as declared in `fabric.mod.json`
 
-For any other Minecraft version, use a ViewKit build specifically made for that version and install the matching Fabric API.
+Use the Fabric API version listed for your Minecraft version. Other Minecraft versions are untested and unsupported; do not assume these builds will work with them.
 
 ## Installation
 
 1. Install [Fabric Loader](https://fabricmc.net/use/installer/) for a supported Minecraft version.
-2. Install the matching [Fabric API](https://modrinth.com/mod/fabric-api).
+2. Install the matching [Fabric API](https://modrinth.com/mod/fabric-api) version listed above.
 3. Open [ViewKit releases](https://github.com/Device19MintADMIN/viewkit/releases) and download the JAR whose filename matches your Minecraft version.
 4. Place the downloaded JAR in your Minecraft `mods` folder:
    - Windows: `%appdata%\.minecraft\mods`
@@ -194,7 +199,8 @@ If the configuration format version changes in a future release, an older config
 
 ### Prerequisites
 
-- Java **21**
+- JDK **25** to run the build; the CI workflow builds with JDK 25.
+- The compiled classes target **Java 21**.
 - Gradle **9.6.0**
 - Fabric Loom (configured in `gradle.properties`)
 
@@ -219,56 +225,58 @@ build/libs/
 ```text
 viewkit/
 ├── .github/
+│   ├── RELEASE_NOTES.md
 │   └── workflows/
 │       └── build.yml
-├── screenshots/                  # In-game screenshots used by this README
+├── screenshots/                  # Documentation screenshots
+│   ├── default_zoom_view.png
+│   ├── freelook.png
+│   ├── max_zoom_view.png
+│   ├── normal_view.png
+│   └── persistent_sneak.png
 ├── src/
 │   └── main/
 │       ├── java/dev/viewkit/
-│       │   ├── ViewKitClient.java
-│       │   ├── ZoomController.java
 │       │   ├── FreelookController.java
-│       │   ├── ViewKitConfig.java
 │       │   ├── KeyInputCompat.java
+│       │   ├── SneakState.java
+│       │   ├── ViewKitClient.java
+│       │   ├── ViewKitConfig.java
+│       │   ├── ZoomController.java
 │       │   └── mixin/
 │       │       ├── CameraMixin.java
 │       │       ├── EntityMixin.java
-│       │       ├── MouseHandlerMixin.java
-│       │       └── KeyboardInputMixin.java
+│       │       ├── KeyboardInputMixin.java
+│       │       ├── LocalPlayerMixin.java
+│       │       └── MouseHandlerMixin.java
 │       └── resources/
+│           ├── assets/viewkit/
+│           │   ├── icon.png
+│           │   └── lang/
+│           │       └── en_us.json
 │           ├── fabric.mod.json
-│           ├── viewkit.mixins.json
-│           └── assets/viewkit/
-│               ├── icon.png
-│               └── lang/
-│                   └── en_us.json
+│           ├── viewkit.mixins.263.json
+│           └── viewkit.mixins.json
 ├── .gitignore
 ├── build.gradle
 ├── gradle.properties
-├── settings.gradle
 ├── LICENSE
-└── README.md
+├── README.md
+└── settings.gradle
 ```
 
-The `screenshots/` folder is repository documentation only. It is not part of the mod's Java or resource source sets, so screenshots stored there are not compiled into the mod JAR.
+The `screenshots/` directory contains documentation images only; these files are not included in the mod's Java or resource source sets and are not compiled into the mod JAR.
 
 ## Notes and known limitations
 
-- Minecraft versions other than the explicitly supported target are not guaranteed to work.
-- ViewKit uses mixins such as a non-fatal `defaultRequire: 0` configuration. If a hook stops matching after a Minecraft update, the game may still launch while that particular feature does nothing. Check `.minecraft/logs/latest.log` when troubleshooting.
+- Minecraft versions other than 26.2 and 26.3 are untested and unsupported, and are not guaranteed to work.
+- ViewKit uses Minecraft internals through mixins. A Minecraft update can change a target method and cause a mixin to fail; check `.minecraft/logs/latest.log` when troubleshooting.
 - Freelook from first person temporarily uses third-person camera rendering. Front-facing third-person freelook is not specially handled.
 - ViewKit is a client-side mod; server-side behaviour and server rules still apply.
 
 ## Reporting issues
 
-Found a bug, broken Minecraft version, or unexpected camera behaviour? Please open an issue in the [ViewKit issue tracker](https://github.com/Device19MintADMIN/viewkit/issues). Include:
-
-- Your Minecraft version
-- Your Fabric Loader and Fabric API versions
-- The ViewKit build filename
-- A relevant excerpt from `latest.log`
-
-Remove personal information before posting logs.
+Found a bug, a broken Minecraft version, or an unexpected camera behaviour? Please open an issue in the [ViewKit issue tracker](https://github.com/Device19MintADMIN/viewkit/issues). Include your Minecraft version, Fabric Loader and Fabric API versions, and relevant details from `.minecraft/logs/latest.log`.
 
 ## License
 

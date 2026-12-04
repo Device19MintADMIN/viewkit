@@ -1,0 +1,7 @@
+{
+  "required": false
+  "plugin": "dev.viewkit.mixin.ViewKitMixinPlugin"
+  "client": [
+    "LocalPlayerMixin"
+  ]
+}

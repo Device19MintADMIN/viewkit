@@ -1,11 +1,30 @@
 {
+  "custom": {
+    "modmenu": {
+      "links": {
+        "viewkit.author": "https://github.com/Device19MintADMIN"
+      }
+    }
+  }
   "schemaVersion": 1,
   "id": "viewkit",
   "version": "${version}",
   "name": "ViewKit",
   "description": "A lightweight Minecraft Fabric mod for smooth zoom, freelook, and persistent toggle sneak.",
   "icon": "assets/viewkit/icon.png",
-  "authors": ["Conor"],
+  "authors": [
+    {
+      "name": "Conor",
+      "contact": {
+        "homepage": "https://github.com/Device19MintADMIN"
+      }
+    }
+  ],
+  "contact": {
+    "homepage": "https://github.com/Device19MintADMIN/viewkit",
+    "sources": "https://github.com/Device19MintADMIN/viewkit",
+    "issues": "https://github.com/Device19MintADMIN/viewkit/issues"
+  },
   "license": "MIT",
   "environment": "client",
   "entrypoints": { "client": ["dev.viewkit.ViewKitClient"] },
