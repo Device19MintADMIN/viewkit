@@ -1,81 +1,71 @@
-# ViewKit — Lightweight Camera & Movement QoL
+# ViewKit 1.0.1 — Camera & Movement QoL
 
-**Three useful Minecraft features. One lightweight Fabric mod.**
+ViewKit is a lightweight, client-side Fabric mod that combines three useful camera and movement features:
 
-ViewKit brings smooth zoom, independent camera movement, and persistent toggle sneak together in a small client-side mod.
+- **Zoom** — Hold `C` to zoom, then scroll while holding to adjust magnification. Zoom transitions are smooth, mouse sensitivity can scale with the zoom level, and hotbar selection is unchanged.
+- **Freelook** — Hold `V` to move the camera independently of the character. Freelook can use an orbiting third-person camera from first person and supports either hold or toggle mode.
+- **Persistent Toggle Sneak** — Keep Minecraft's toggled sneak state active while inventories, chests, pause menus, and other GUIs are open.
 
-No unnecessary configuration libraries. No complicated setup. Just the camera and movement conveniences you need.
+## Minecraft support
 
-## ✨ Features
+ViewKit 1.0.1 is confirmed to support:
 
-- **Smooth Zoom**
-  - Hold `C` to zoom in.
-  - Scroll to adjust magnification while zooming.
-  - Configurable zoom range from 1.2× to 100×.
-  - Smooth zoom transitions and optional sensitivity scaling.
-  - Your hotbar selection stays untouched while scrolling.
+- Minecraft **26.2** — Fabric API `0.161.0+26.2`
+- Minecraft **26.3** — Fabric API `0.167.0+26.3`
 
-- **Freelook**
-  - Hold `V` to look around independently of your character.
-  - Orbiting third-person camera when freelooking from first person.
-  - Works with third-person camera rotation.
-  - Optional hold or toggle mode.
+Other Minecraft versions are not tested or supported and are not guaranteed to work.
 
-- **Persistent Toggle Sneak**
-  - Keeps toggled sneak active while inventories and other GUIs are open.
-  - Restores the expected sneak state when menus close.
-  - Avoids repeatedly toggling the sneak input.
+## Requirements
 
-## 🎮 Compatibility
+- Fabric Loader **0.20.1 or newer**
+- Java **25 or newer**
+- Fabric API matching the Minecraft version
+- Client-side installation only
 
-- **Minecraft:** See the attached JAR filenames for their target versions.
-- **Mod loader:** Fabric
-- **Java:** 25 or newer
-- **Dependency:** Fabric API matching your Minecraft version
-- **Environment:** Client-side
-
-Only use a JAR matching your Minecraft version. Experimental or untested versions should not be considered officially supported.
-
-## 📦 Installation
+## Installation
 
 1. Install Fabric Loader for your Minecraft version.
-2. Install the matching Fabric API.
-3. Download the appropriate ViewKit JAR from the assets below.
-4. Put the JAR into your `.minecraft/mods` folder.
-5. Launch Minecraft using your Fabric installation.
+2. Install the matching Fabric API version listed above.
+3. Download the ViewKit JAR whose filename contains your Minecraft version.
+4. Place the main ViewKit JAR in your Minecraft `mods` folder:
+   - Windows: `%appdata%\.minecraft\mods`
+   - Linux: `~/.minecraft/mods`
+   - macOS: `~/Library/Application Support/minecraft/mods`
+5. Launch Minecraft with the matching Fabric profile.
 
-**Important:** Download the main JAR, not a `-sources.jar` file.
+**Each ViewKit JAR is specific to its Minecraft version.** Do not mix a JAR for 26.2 with a 26.3 installation or with a mismatched Fabric API version.
 
-## ⚙️ Configuration
+Download the main mod JAR, not a `-sources.jar` file.
 
-ViewKit automatically creates its configuration file on first launch:
+## Configuration
 
-`config/viewkit.json`
+ViewKit creates a readable JSON configuration file on first launch:
 
-You can customize zoom behaviour, mouse sensitivity, freelook mode, and persistent sneak settings there.
+```text
+.minecraft/config/viewkit.json
+```
 
-Close Minecraft before editing the configuration.
+Close Minecraft before editing the file. Configuration changes are read when the game starts.
 
-## 🧪 Beta notice
+| Option | Default | Description |
+| :--- | :---: | :--- |
+| `zoomDivisor` | `2.5` | Starting zoom level for each hold |
+| `zoomMin` | `1.2` | Minimum zoom level |
+| `zoomMax` | `100.0` | Maximum zoom level |
+| `scrollStep` | `0.2` | Zoom change per scroll notch |
+| `smoothSpeed` | `14.0` | Zoom animation speed |
+| `scaleSensitivity` | `true` | Reduce mouse sensitivity while zoomed in |
+| `rememberLastZoom` | `false` | Reuse the last scrolled zoom level on the next hold |
+| `freelookToggle` | `false` | Enable toggle mode instead of hold mode |
+| `freelookThirdPersonFromFirst` | `true` | Use third-person orbit while freelooking from first person |
+| `keepSneakInGuis` | `true` | Keep toggled sneak active while menus are open |
 
-This is an experimental beta build of ViewKit.
+## Links
 
-Some features may behave unexpectedly, and Minecraft updates can affect the internal game hooks used by the mod. Please report bugs and compatibility problems through the [GitHub issue tracker](https://github.com/Device19MintADMIN/viewkit/issues).
+- [ViewKit repository](https://github.com/Device19MintADMIN/viewkit)
+- [Report an issue or compatibility problem](https://github.com/Device19MintADMIN/viewkit/issues)
 
-When reporting a problem, include:
-
-- Minecraft version
-- Fabric Loader version
-- Fabric API version
-- ViewKit JAR filename
-- Relevant information from `.minecraft/logs/latest.log`
-
-## 📝 Development
-
-ViewKit is open source and licensed under the MIT License.
-
-- [Source code](https://github.com/Device19MintADMIN/viewkit)
-- [Report an issue](https://github.com/Device19MintADMIN/viewkit/issues)
+When reporting a problem, include your Minecraft version, Fabric Loader version, Fabric API version, ViewKit JAR filename, and relevant details from `.minecraft/logs/latest.log`.
 
 ---
 
