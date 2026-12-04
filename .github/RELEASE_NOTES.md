@@ -6,26 +6,6 @@ ViewKit brings smooth zoom, independent camera movement, and persistent toggle s
 
 No unnecessary configuration libraries. No complicated setup. Just the camera and movement conveniences you need.
 
-## ✨ Features
-
-- **Smooth Zoom**
-  - Hold `C` to zoom in.
-  - Scroll to adjust magnification while zooming.
-  - Configurable zoom range from 1.2× to 100×.
-  - Smooth zoom transitions and optional sensitivity scaling.
-  - Your hotbar selection stays untouched while scrolling.
-
-- **Freelook**
-  - Hold `V` to look around independently of your character.
-  - Orbiting third-person camera when freelooking from first person.
-  - Works with third-person camera rotation.
-  - Optional hold or toggle mode.
-
-- **Persistent Toggle Sneak**
-  - Keeps toggled sneak active while inventories and other GUIs are open.
-  - Restores the expected sneak state when menus close.
-  - Avoids repeatedly toggling the sneak input.
-
 ## 🎮 Compatibility
 
 - **Minecraft:** See the attached JAR filenames for their target versions.
@@ -79,4 +59,4 @@ ViewKit is open source and licensed under the MIT License.
 
 ---
 
-**ViewKit — The camera essentials, without the extra weight.**
+**ViewKit — The camera essentials, without the extra weight. :>**
