@@ -14,7 +14,7 @@
       <img src="https://img.shields.io/badge/Mod%20loader-Fabric-dbd0b4" alt="Fabric" />
     </a>
     <a href="https://adoptium.net/temurin/releases/">
-      <img src="https://img.shields.io/badge/Java-21-orange?logo=openjdk&logoColor=white" alt="Java 21" />
+      <img src="https://img.shields.io/badge/Java-25%2B-orange?logo=openjdk&logoColor=white" alt="Java 25 or newer" />
     </a>
     <a href="LICENSE">
       <img src="https://img.shields.io/github/license/Device19MintADMIN/viewkit" alt="MIT license" />
@@ -49,11 +49,11 @@ ViewKit does not require a separate configuration library. Its settings are stor
 
 | Minecraft version | Status |
 | :--- | :--- |
-| **26.2** | Primary target |
-| **26.3** | Experimental / work in progress — not yet confirmed as fully compatible |
-| Other versions | Untested |
+| **26.2** | Supported — tested |
+| **26.3** | Supported — tested |
+| Other versions | Not tested / unsupported |
 
-ViewKit uses Minecraft internals through mixins, so a game update can change or remove the methods the mod relies on. A version should be considered supported only after its build succeeds **and** its features have been tested in-game.
+ViewKit uses Minecraft internals through mixins, so a game update can change or remove the methods the mod relies on. Only the versions listed above have been tested; other versions are not guaranteed to work.
 
 ## Features
 
@@ -132,19 +132,24 @@ A closer look at ViewKit in action.
 
 ## Requirements
 
-For the primary Minecraft 26.2 target:
+ViewKit supports these Minecraft versions and matching Fabric API releases:
 
-- Minecraft **26.2**
+| Minecraft version | Fabric API version |
+| :--- | :--- |
+| **26.2** | `0.161.0+26.2` |
+| **26.3** | `0.167.0+26.3` |
+
+For both supported versions, you also need:
+
 - Fabric Loader **0.20.1 or newer**
 - **Java 25 or newer** to run the mod, as declared in `fabric.mod.json`
-- Fabric API for the matching Minecraft version
 
-For any other Minecraft version, use a ViewKit build specifically made for that version and install the matching Fabric API.
+Use the Fabric API version listed for your Minecraft version. Other Minecraft versions are untested and unsupported; do not assume these builds will work with them.
 
 ## Installation
 
 1. Install [Fabric Loader](https://fabricmc.net/use/installer/) for a supported Minecraft version.
-2. Install the matching [Fabric API](https://modrinth.com/mod/fabric-api).
+2. Install the matching [Fabric API](https://modrinth.com/mod/fabric-api) version listed above.
 3. Open [ViewKit releases](https://github.com/Device19MintADMIN/viewkit/releases) and download the JAR whose filename matches your Minecraft version.
 4. Place the downloaded JAR in your Minecraft `mods` folder:
    - Windows: `%appdata%\.minecraft\mods`
@@ -194,7 +199,8 @@ If the configuration format version changes in a future release, an older config
 
 ### Prerequisites
 
-- Java **21** for compiling the project (the build targets Java 21)
+- JDK **25** to run the build; the CI workflow builds with JDK 25.
+- The compiled classes target **Java 21**.
 - Gradle **9.6.0**
 - Fabric Loom (configured in `gradle.properties`)
 
@@ -255,14 +261,14 @@ The `screenshots/` folder is repository documentation only. It is not part of th
 
 ## Notes and known limitations
 
-- Minecraft versions other than the explicitly supported target are not guaranteed to work.
+- Minecraft versions other than 26.2 and 26.3 are untested and unsupported, and are not guaranteed to work.
 - ViewKit uses Minecraft internals through mixins. A Minecraft update can change a target method and cause a mixin to fail; check `.minecraft/logs/latest.log` when troubleshooting.
 - Freelook from first person temporarily uses third-person camera rendering. Front-facing third-person freelook is not specially handled.
 - ViewKit is a client-side mod; server-side behaviour and server rules still apply.
 
 ## Reporting issues
 
-Found a bug, a broken Minecraft version, or an unexpected camera behaviour? Please open an issue in the [ViewKit issue tracker](https://github.com/Device19MintADMIN/viewkit/issues). Include your Minecraft version, Fabric Loader and Fabric API versions, ViewKit build filename, and a relevant excerpt from `latest.log`. Remove personal information before posting logs.
+Found a bug, a broken Minecraft version, or an unexpected camera behaviour? Please open an issue in the [ViewKit issue tracker](https://github.com/Device19MintADMIN/viewkit/issues). Include your Minecraft version, Fabric Loader and Fabric API versions, and relevant details from `.minecraft/logs/latest.log`.
 
 ## License
 
