@@ -1,3 +1,4 @@
+
 package dev.viewkit;
 
 import com.mojang.blaze3d.platform.InputConstants;
@@ -13,14 +14,26 @@ import net.minecraft.resources.Identifier;
 
 public class ViewKitClient implements ClientModInitializer {
 
+    private static final Logger LOGGER = LogUtils.getLogger();
+
+    // TEMPORARY: set to false or remove after testing.
+    private static final boolean SNEAK_DEBUG = true;
+    private static long sneakDebugTick;
+
     public static KeyMapping ZOOM, FREELOOK;
     private static boolean freelookToggled;
 
     @Override
     public void onInitializeClient() {
         ViewKitConfig.load();
-        ClientPlayConnectionEvents.JOIN.register((handler, sender, client) -> SneakState.reset());
-        ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> SneakState.reset());
+
+        ClientPlayConnectionEvents.JOIN.register(
+            (handler, sender, client) -> SneakState.reset()
+        );
+
+        ClientPlayConnectionEvents.DISCONNECT.register(
+            (handler, client) -> SneakState.reset()
+        );
 
         KeyMapping.Category cat = KeyMapping.Category.register(
             Identifier.fromNamespaceAndPath("viewkit", "main")
@@ -73,5 +86,36 @@ public class ViewKitClient implements ClientModInitializer {
         }
 
         FreelookController.setActive(inWorld && want, mc);
+
+        // TEMPORARY SNEAK DIAGNOSTICS
+        if (SNEAK_DEBUG) {
+            long debugTick = ++sneakDebugTick;
+            boolean screen = mc.gui.screen() != null;
+
+            if (mc.player == null) {
+                LOGGER.info(
+                    "[ViewKit sneak-test] tick={} player=null screen={} keepSneakInGuis={} toggleCrouch={} wanted={} wasScreen={}",
+                    debugTick,
+                    screen,
+                    ViewKitConfig.I.keepSneakInGuis,
+                    mc.options.toggleCrouch().get(),
+                    SneakState.wanted,
+                    SneakState.wasScreen
+                );
+            } else {
+                LOGGER.info(
+                    "[ViewKit sneak-test] tick={} screen={} keepSneakInGuis={} toggleCrouch={} player.isShiftKeyDown={} input.keyPresses.shift={} keyShift.isDown={} wanted={} wasScreen={}",
+                    debugTick,
+                    screen,
+                    ViewKitConfig.I.keepSneakInGuis,
+                    mc.options.toggleCrouch().get(),
+                    mc.player.isShiftKeyDown(),
+                    mc.player.input.keyPresses.shift(),
+                    mc.options.keyShift.isDown(),
+                    SneakState.wanted,
+                    SneakState.wasScreen
+                );
+            }
+        }
     }
 }
