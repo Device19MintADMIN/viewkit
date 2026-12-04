@@ -225,39 +225,47 @@ build/libs/
 ```text
 viewkit/
 ├── .github/
+│   ├── RELEASE_NOTES.md
 │   └── workflows/
 │       └── build.yml
-├── screenshots/                  # In-game screenshots used by this README
+├── screenshots/                  # Documentation screenshots
+│   ├── default_zoom_view.png
+│   ├── freelook.png
+│   ├── max_zoom_view.png
+│   ├── normal_view.png
+│   └── persistent_sneak.png
 ├── src/
 │   └── main/
 │       ├── java/dev/viewkit/
-│       │   ├── ViewKitClient.java
-│       │   ├── ZoomController.java
 │       │   ├── FreelookController.java
-│       │   ├── ViewKitConfig.java
 │       │   ├── KeyInputCompat.java
+│       │   ├── SneakState.java
+│       │   ├── ViewKitClient.java
+│       │   ├── ViewKitConfig.java
+│       │   ├── ZoomController.java
 │       │   └── mixin/
 │       │       ├── CameraMixin.java
 │       │       ├── EntityMixin.java
-│       │       ├── LocalPlayerMixin.java # Preserve toggle sneak while GUIs are open
-│       │       ├── MouseHandlerMixin.java
-│       │       └── KeyboardInputMixin.java
+│       │       ├── KeyboardInputMixin.java
+│       │       ├── LocalPlayerMixin.java
+│       │       └── MouseHandlerMixin.java
 │       └── resources/
+│           ├── assets/viewkit/
+│           │   ├── icon.png
+│           │   └── lang/
+│           │       └── en_us.json
 │           ├── fabric.mod.json
-│           ├── viewkit.mixins.json
-│           └── assets/viewkit/
-│               ├── icon.png
-│               └── lang/
-│                   └── en_us.json
+│           ├── viewkit.mixins.263.json
+│           └── viewkit.mixins.json
 ├── .gitignore
 ├── build.gradle
 ├── gradle.properties
-├── settings.gradle
 ├── LICENSE
-└── README.md
+├── README.md
+└── settings.gradle
 ```
 
-The `screenshots/` folder is repository documentation only. It is not part of the mod's Java or resource source sets, so screenshots stored there are not compiled into the mod JAR.
+The `screenshots/` directory contains documentation images only; these files are not included in the mod's Java or resource source sets and are not compiled into the mod JAR.
 
 ## Notes and known limitations
 
