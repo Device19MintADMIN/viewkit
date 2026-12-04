@@ -4,6 +4,7 @@ import com.mojang.blaze3d.platform.InputConstants;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.resources.Identifier;
@@ -16,6 +17,8 @@ public class ViewKitClient implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
         ViewKitConfig.load();
+        ClientPlayConnectionEvents.JOIN.register((handler, sender, client) -> SneakState.reset());
+        ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> SneakState.reset());
 
         KeyMapping.Category cat = KeyMapping.Category.register(
             Identifier.fromNamespaceAndPath("viewkit", "main")
