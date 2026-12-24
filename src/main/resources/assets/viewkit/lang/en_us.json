@@ -1,6 +1,7 @@
 {
   "key.category.viewkit.main": "ViewKit",
   "key.viewkit.zoom": "Zoom (hold)",
-  "key.viewkit.freelook": "Freelook"
+  "key.viewkit.freelook": "Freelook",
+  "key.viewkit.freecam": "Freecam (toggle)",
   "viewkit.author": "Conor"
 }
