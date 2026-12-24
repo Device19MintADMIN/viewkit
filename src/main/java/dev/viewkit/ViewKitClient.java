@@ -11,7 +11,7 @@ import net.minecraft.resources.Identifier;
 
 public class ViewKitClient implements ClientModInitializer {
 
-    public static KeyMapping ZOOM, FREELOOK;
+    public static KeyMapping ZOOM, FREELOOK, FREECAM;
     private static boolean freelookToggled;
 
     @Override
@@ -23,7 +23,10 @@ public class ViewKitClient implements ClientModInitializer {
         );
 
         ClientPlayConnectionEvents.DISCONNECT.register(
-            (handler, client) -> SneakState.reset()
+            (handler, client) -> {
+                SneakState.reset();
+                FreecamController.stop();
+            }
         );
 
         KeyMapping.Category cat = KeyMapping.Category.register(
@@ -48,6 +51,15 @@ public class ViewKitClient implements ClientModInitializer {
             )
         );
 
+        FREECAM = KeyMappingHelper.registerKeyMapping(
+            new KeyMapping(
+                "key.viewkit.freecam",
+                KeyInputCompat.keyboardType(),
+                InputConstants.KEY_U,
+                cat
+            )
+        );
+
         // Register ViewKit's per-tick input handling.
         ClientTickEvents.END_CLIENT_TICK.register(ViewKitClient::tick);
     }
@@ -55,6 +67,13 @@ public class ViewKitClient implements ClientModInitializer {
     private static void tick(Minecraft mc) {
         boolean screenOpen = mc.gui.screen() != null;
         boolean inWorld = mc.player != null && !screenOpen;
+
+        // Freecam
+        FreecamController.checkValid(mc);
+        while (FREECAM.consumeClick()) {
+            if (inWorld) FreecamController.toggle(mc);
+        }
+        if (FreecamController.isActive()) freelookToggled = false;
 
         // Zoom
         ZoomController.setActive(inWorld && ZOOM.isDown());
@@ -76,6 +95,6 @@ public class ViewKitClient implements ClientModInitializer {
             want = FREELOOK.isDown();
         }
 
-        FreelookController.setActive(inWorld && want, mc);
+        FreelookController.setActive(inWorld && want && !FreecamController.isActive(), mc);
     }
 }
