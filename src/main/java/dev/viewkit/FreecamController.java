@@ -11,6 +11,21 @@ public final class FreecamController {
     private static long lastFrame;
     /** Raw Shift/Ctrl state, kept away from the player while Freecam is on. */
     public static boolean shiftHeld, sprintHeld;
+    private static boolean shiftRaw, sprintRaw;
+
+    /** Follows Minecraft's own hold/toggle choice for Sneak (down) and Sprint (boost). */
+    public static void key(boolean sneakKey, boolean down) {
+        Minecraft mc = Minecraft.getInstance();
+        boolean toggle = sneakKey ? mc.options.toggleCrouch().get() : mc.options.toggleSprint().get();
+        boolean pressed = down && !(sneakKey ? shiftRaw : sprintRaw);
+        if (sneakKey) {
+            shiftRaw = down;
+            shiftHeld = toggle ? shiftHeld ^ pressed : down;
+        } else {
+            sprintRaw = down;
+            sprintHeld = toggle ? sprintHeld ^ pressed : down;
+        }
+    }
 
     public static boolean isActive() {
         Minecraft mc = Minecraft.getInstance();
@@ -35,6 +50,8 @@ public final class FreecamController {
         lastFrame = System.nanoTime();
         shiftHeld = false;
         sprintHeld = false;
+        shiftRaw = false;
+        sprintRaw = false;
         active = true;
     }
 
@@ -59,7 +76,13 @@ public final class FreecamController {
         long now = System.nanoTime();
         double seconds = Math.min((now - lastFrame) / 1.0e9, 0.1);
         lastFrame = now;
-        if (mc.gui.screen() != null) return;
+        if (mc.gui.screen() != null) {
+            shiftRaw = false;
+            sprintRaw = false;
+            return;
+        }
+        // Going up cancels a toggled descent.
+        if (mc.options.keyJump.isDown() && mc.options.toggleCrouch().get()) shiftHeld = false;
 
         double forward = axis(mc.options.keyUp.isDown(), mc.options.keyDown.isDown());
         double left = axis(mc.options.keyLeft.isDown(), mc.options.keyRight.isDown());
