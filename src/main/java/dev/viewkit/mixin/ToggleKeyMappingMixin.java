@@ -17,8 +17,8 @@ public abstract class ToggleKeyMappingMixin {
         if (!FreecamController.isActive()) return;
         Minecraft mc = Minecraft.getInstance();
         Object self = this;
-        if (self == mc.options.keyShift) FreecamController.shiftHeld = down;
-        else if (self == mc.options.keySprint) FreecamController.sprintHeld = down;
+        if (self == mc.options.keyShift) FreecamController.key(true, down);
+        else if (self == mc.options.keySprint) FreecamController.key(false, down);
         else return;
         if (down) ci.cancel(); // releases still pass, so held keys don't stick
     }
