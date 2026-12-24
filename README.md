@@ -255,7 +255,6 @@ viewkit/
 │           │   └── lang/
 │           │       └── en_us.json
 │           ├── fabric.mod.json
-│           ├── viewkit.mixins.263.json
 │           └── viewkit.mixins.json
 ├── .gitignore
 ├── build.gradle
