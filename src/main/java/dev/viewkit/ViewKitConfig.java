@@ -32,6 +32,7 @@ public final class ViewKitConfig {
     public double smoothSpeed = 14.0;      // higher = snappier
     public boolean scaleSensitivity = true;
     public boolean rememberLastZoom = false; // true = keep scrolled level for next use
+    public boolean zoomToggle = false;       // false = hold key
     // Freelook
     public boolean freelookToggle = false;           // false = hold key
     public boolean freelookThirdPersonFromFirst = true; // first person -> orbit camera while freelooking
@@ -111,7 +112,7 @@ public final class ViewKitConfig {
         }
     }
 
-    private static void save() {
+    public static void save() {
         Path temp = FILE.resolveSibling("viewkit.json.tmp");
         try {
             Files.createDirectories(FILE.getParent());
