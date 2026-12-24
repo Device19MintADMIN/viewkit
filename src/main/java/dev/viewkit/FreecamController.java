@@ -9,6 +9,8 @@ public final class FreecamController {
     public static double x, y, z;
     public static float yaw, pitch;
     private static long lastFrame;
+    /** Raw Shift/Ctrl state, kept away from the player while Freecam is on. */
+    public static boolean shiftHeld, sprintHeld;
 
     public static boolean isActive() {
         Minecraft mc = Minecraft.getInstance();
@@ -31,6 +33,8 @@ public final class FreecamController {
         owner = mc.player;
         world = mc.level;
         lastFrame = System.nanoTime();
+        shiftHeld = false;
+        sprintHeld = false;
         active = true;
     }
 
@@ -59,13 +63,13 @@ public final class FreecamController {
 
         double forward = axis(mc.options.keyUp.isDown(), mc.options.keyDown.isDown());
         double left = axis(mc.options.keyLeft.isDown(), mc.options.keyRight.isDown());
-        double up = axis(mc.options.keyJump.isDown(), mc.options.keyShift.isDown());
+        double up = axis(mc.options.keyJump.isDown(), shiftHeld);
 
         double length = Math.sqrt(forward * forward + left * left + up * up);
         if (length == 0) return;
 
         double speed = ViewKitConfig.I.freecamSpeed;
-        if (mc.options.keySprint.isDown()) speed *= ViewKitConfig.I.freecamBoostMultiplier;
+        if (sprintHeld) speed *= ViewKitConfig.I.freecamBoostMultiplier;
         double step = speed * seconds / length;
 
         double rad = Math.toRadians(yaw);
