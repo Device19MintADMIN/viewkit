@@ -11,8 +11,8 @@ import net.minecraft.resources.Identifier;
 
 public class ViewKitClient implements ClientModInitializer {
 
-    public static KeyMapping ZOOM, FREELOOK, FREECAM;
-    private static boolean freelookToggled;
+    public static KeyMapping ZOOM, FREELOOK, FREECAM, SETTINGS;
+    private static boolean freelookToggled, zoomToggled;
 
     @Override
     public void onInitializeClient() {
@@ -60,6 +60,15 @@ public class ViewKitClient implements ClientModInitializer {
             )
         );
 
+        SETTINGS = KeyMappingHelper.registerKeyMapping(
+            new KeyMapping(
+                "key.viewkit.settings",
+                KeyInputCompat.keyboardType(),
+                InputConstants.KEY_K,
+                cat
+            )
+        );
+
         // Register ViewKit's per-tick input handling.
         ClientTickEvents.END_CLIENT_TICK.register(ViewKitClient::tick);
     }
@@ -76,7 +85,23 @@ public class ViewKitClient implements ClientModInitializer {
         if (FreecamController.isActive()) freelookToggled = false;
 
         // Zoom
-        ZoomController.setActive(inWorld && ZOOM.isDown());
+        boolean zoom;
+        if (ViewKitConfig.I.zoomToggle) {
+            while (ZOOM.consumeClick()) {
+                zoomToggled = !zoomToggled;
+            }
+            if (!inWorld) zoomToggled = false;
+            zoom = zoomToggled;
+        } else {
+            while (ZOOM.consumeClick()) { } // drop presses queued in hold mode
+            zoomToggled = false;
+            zoom = ZOOM.isDown();
+        }
+        ZoomController.setActive(inWorld && zoom);
+
+        while (SETTINGS.consumeClick()) {
+            if (inWorld) mc.gui.setScreen(new ViewKitScreen());
+        }
 
         // Freelook
         boolean want;
@@ -92,6 +117,8 @@ public class ViewKitClient implements ClientModInitializer {
 
             want = freelookToggled;
         } else {
+            while (FREELOOK.consumeClick()) { }
+            freelookToggled = false;
             want = FREELOOK.isDown();
         }
 
