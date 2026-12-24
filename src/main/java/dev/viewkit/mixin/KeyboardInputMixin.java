@@ -1,5 +1,6 @@
 package dev.viewkit.mixin;
 
+import dev.viewkit.FreecamController;
 import dev.viewkit.SneakState;
 import dev.viewkit.ViewKitConfig;
 import net.minecraft.client.KeyMapping;
@@ -7,6 +8,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.ClientInput;
 import net.minecraft.client.player.KeyboardInput;
 import net.minecraft.world.entity.player.Input;
+import net.minecraft.world.phys.Vec2;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -20,6 +22,18 @@ public abstract class KeyboardInputMixin extends ClientInput {
         Minecraft mc = Minecraft.getInstance();
         if (!SneakState.checkOwner(mc)) return;
         boolean screen = mc.gui.screen() != null;
+
+        if (FreecamController.isActive()) {
+            // Keys drive the camera only; the player just keeps its sneak state.
+            boolean toggle = mc.options.toggleCrouch().get();
+            boolean sneak = toggle && (ViewKitConfig.I.keepSneakInGuis
+                    ? SneakState.wanted
+                    : mc.options.keyShift.isDown());
+            this.keyPresses = new Input(false, false, false, false, false, sneak, false);
+            this.moveVector = Vec2.ZERO;
+            SneakState.wasScreen = true; // restores toggle sneak after Freecam if a menu reset it
+            return;
+        }
 
         if (!ViewKitConfig.I.keepSneakInGuis || !mc.options.toggleCrouch().get()) {
             SneakState.wanted = false;
