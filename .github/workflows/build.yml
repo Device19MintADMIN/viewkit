@@ -118,7 +118,7 @@ jobs:
             exit 1
           fi
 
-          ASSET="viewkit-${MOD_VERSION}-mc-${MC_VERSION}-build-${BUILD_NUMBER}.jar"
+          ASSET="viewkit-${MOD_VERSION}-mc-${MC_VERSION}.jar"
           cp "${jars[0]}" "build/libs/${ASSET}"
 
           echo "path=build/libs/${ASSET}" >> "$GITHUB_OUTPUT"
@@ -195,8 +195,8 @@ jobs:
           TITLE="ViewKit ${VERSION}"
 
           JARS=(
-            "release-assets/viewkit-${VERSION}-mc-26.2-build-${BUILD_NUMBER}.jar"
-            "release-assets/viewkit-${VERSION}-mc-26.4.1-build-${BUILD_NUMBER}.jar"
+            "release-assets/viewkit-${VERSION}-mc-26.2.jar"
+            "release-assets/viewkit-${VERSION}-mc-26.4.1.jar"
           )
 
           for jar in "${JARS[@]}"; do
