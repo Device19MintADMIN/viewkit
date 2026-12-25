@@ -10,7 +10,7 @@
   "id": "viewkit",
   "version": "${version}",
   "name": "ViewKit",
-  "description": "A lightweight Minecraft Fabric mod for smooth zoom, freelook, and persistent toggle sneak.",
+  "description": "A lightweight client mod for zoom, freelook, freecam and persistent toggle sneak.",
   "icon": "assets/viewkit/icon.png",
   "authors": [
     {

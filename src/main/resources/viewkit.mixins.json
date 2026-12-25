@@ -7,7 +7,9 @@
     "EntityMixin",
     "CameraMixin",
     "KeyboardInputMixin",
-    "LocalPlayerMixin"
+    "LocalPlayerMixin",
+    "ToggleKeyMappingMixin",
+    "MinecraftMixin"
   ],
   "injectors": {
     "defaultRequire": 1

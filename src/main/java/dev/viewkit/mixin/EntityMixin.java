@@ -1,5 +1,6 @@
 package dev.viewkit.mixin;
 
+import dev.viewkit.FreecamController;
 import dev.viewkit.FreelookController;
 import dev.viewkit.ZoomController;
 import net.minecraft.client.player.LocalPlayer;
@@ -12,10 +13,14 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(Entity.class)
 public abstract class EntityMixin {
-    // Freelook: mouse movement rotates the camera instead of the player.
+    // Freecam/Freelook: mouse movement rotates the camera instead of the player.
     @Inject(method = "turn", at = @At("HEAD"), cancellable = true)
     private void viewkit$freelook(double yRot, double xRot, CallbackInfo ci) {
-        if ((Object) this instanceof LocalPlayer && FreelookController.isActive()) {
+        if (!((Object) this instanceof LocalPlayer)) return;
+        if (FreecamController.isActive()) {
+            FreecamController.turn(yRot, xRot);
+            ci.cancel();
+        } else if (FreelookController.isActive()) {
             FreelookController.turn(yRot, xRot);
             ci.cancel();
         }

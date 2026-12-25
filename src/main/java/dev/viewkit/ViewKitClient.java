@@ -1,9 +1,6 @@
-
 package dev.viewkit;
 
 import com.mojang.blaze3d.platform.InputConstants;
-import com.mojang.logging.LogUtils;
-import org.slf4j.Logger;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
@@ -14,14 +11,8 @@ import net.minecraft.resources.Identifier;
 
 public class ViewKitClient implements ClientModInitializer {
 
-    private static final Logger LOGGER = LogUtils.getLogger();
-
-    // TEMPORARY: set to false or remove after testing.
-    private static final boolean SNEAK_DEBUG = true;
-    private static long sneakDebugTick;
-
-    public static KeyMapping ZOOM, FREELOOK;
-    private static boolean freelookToggled;
+    public static KeyMapping ZOOM, FREELOOK, FREECAM, SETTINGS;
+    private static boolean freelookToggled, zoomToggled;
 
     @Override
     public void onInitializeClient() {
@@ -32,7 +23,10 @@ public class ViewKitClient implements ClientModInitializer {
         );
 
         ClientPlayConnectionEvents.DISCONNECT.register(
-            (handler, client) -> SneakState.reset()
+            (handler, client) -> {
+                SneakState.reset();
+                FreecamController.stop();
+            }
         );
 
         KeyMapping.Category cat = KeyMapping.Category.register(
@@ -57,6 +51,24 @@ public class ViewKitClient implements ClientModInitializer {
             )
         );
 
+        FREECAM = KeyMappingHelper.registerKeyMapping(
+            new KeyMapping(
+                "key.viewkit.freecam",
+                KeyInputCompat.keyboardType(),
+                InputConstants.KEY_U,
+                cat
+            )
+        );
+
+        SETTINGS = KeyMappingHelper.registerKeyMapping(
+            new KeyMapping(
+                "key.viewkit.settings",
+                KeyInputCompat.keyboardType(),
+                InputConstants.KEY_K,
+                cat
+            )
+        );
+
         // Register ViewKit's per-tick input handling.
         ClientTickEvents.END_CLIENT_TICK.register(ViewKitClient::tick);
     }
@@ -65,8 +77,31 @@ public class ViewKitClient implements ClientModInitializer {
         boolean screenOpen = mc.gui.screen() != null;
         boolean inWorld = mc.player != null && !screenOpen;
 
+        // Freecam
+        FreecamController.checkValid(mc);
+        while (FREECAM.consumeClick()) {
+            if (inWorld) FreecamController.toggle(mc);
+        }
+        if (FreecamController.isActive()) freelookToggled = false;
+
         // Zoom
-        ZoomController.setActive(inWorld && ZOOM.isDown());
+        boolean zoom;
+        if (ViewKitConfig.I.zoomToggle) {
+            while (ZOOM.consumeClick()) {
+                zoomToggled = !zoomToggled;
+            }
+            if (!inWorld) zoomToggled = false;
+            zoom = zoomToggled;
+        } else {
+            while (ZOOM.consumeClick()) { } // drop presses queued in hold mode
+            zoomToggled = false;
+            zoom = ZOOM.isDown();
+        }
+        ZoomController.setActive(inWorld && zoom);
+
+        while (SETTINGS.consumeClick()) {
+            if (inWorld) mc.gui.setScreen(new ViewKitScreen());
+        }
 
         // Freelook
         boolean want;
@@ -82,40 +117,11 @@ public class ViewKitClient implements ClientModInitializer {
 
             want = freelookToggled;
         } else {
+            while (FREELOOK.consumeClick()) { }
+            freelookToggled = false;
             want = FREELOOK.isDown();
         }
 
-        FreelookController.setActive(inWorld && want, mc);
-
-        // TEMPORARY SNEAK DIAGNOSTICS
-        if (SNEAK_DEBUG) {
-            long debugTick = ++sneakDebugTick;
-            boolean screen = mc.gui.screen() != null;
-
-            if (mc.player == null) {
-                LOGGER.info(
-                    "[ViewKit sneak-test] tick={} player=null screen={} keepSneakInGuis={} toggleCrouch={} wanted={} wasScreen={}",
-                    debugTick,
-                    screen,
-                    ViewKitConfig.I.keepSneakInGuis,
-                    mc.options.toggleCrouch().get(),
-                    SneakState.wanted,
-                    SneakState.wasScreen
-                );
-            } else {
-                LOGGER.info(
-                    "[ViewKit sneak-test] tick={} screen={} keepSneakInGuis={} toggleCrouch={} player.isShiftKeyDown={} input.keyPresses.shift={} keyShift.isDown={} wanted={} wasScreen={}",
-                    debugTick,
-                    screen,
-                    ViewKitConfig.I.keepSneakInGuis,
-                    mc.options.toggleCrouch().get(),
-                    mc.player.isShiftKeyDown(),
-                    mc.player.input.keyPresses.shift(),
-                    mc.options.keyShift.isDown(),
-                    SneakState.wanted,
-                    SneakState.wasScreen
-                );
-            }
-        }
+        FreelookController.setActive(inWorld && want && !FreecamController.isActive(), mc);
     }
 }
